@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weedland Bingo · Admin</title>
+<style>
+:root{
+  --green:#6abf2a; --lime:#aaff00; --gold:#ffd700; --bg:#050f07; --panel:rgba(20,28,22,.65);
+  --border:rgba(106,191,42,.35); --text:#e8ffe8; --muted:#7fa86a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:
+  radial-gradient(circle at 20% 0%, rgba(106,191,42,.1), transparent 50%),
+  radial-gradient(circle at 80% 100%, rgba(255,215,0,.07), transparent 50%), var(--bg);
+  color:var(--text);min-height:100vh}
+header{padding:18px 24px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);background:rgba(0,0,0,.3);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+header h1{margin:0;font-size:20px}
+header h1 span{color:var(--lime)}
+#connBadge{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+nav{display:flex;gap:6px;padding:10px 24px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+nav button{background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px}
+nav button.active{background:rgba(106,191,42,.15);color:var(--lime);border-color:var(--lime)}
+main{padding:20px 24px;max-width:1300px;margin:0 auto}
+.tab{display:none}
+.tab.active{display:block}
+.card-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{background:rgba(0,0,0,.35);border:1px solid var(--border);color:var(--text);
+  padding:9px 12px;border-radius:8px;font-size:13px}
+button.btn{background:linear-gradient(135deg,var(--lime),var(--green));color:#04210c;border:none;
+  padding:9px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px}
+button.btn.gold{background:linear-gradient(135deg,var(--gold),#8a6a00);color:#241a00}
+button.btn.danger{background:linear-gradient(135deg,#ff5a5a,#b32424);color:#fff}
+button.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500}
+.badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.libre{background:rgba(106,191,42,.15);color:var(--lime)}
+.badge.vend{background:rgba(255,215,0,.15);color:var(--gold)}
+.badge.gold{background:linear-gradient(135deg,var(--gold),#8a6a00);color:#211800}
+.cartones-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:480px;overflow:auto}
+.carton{border:1px solid var(--border);border-radius:10px;padding:10px;background:rgba(0,0,0,.25);font-size:12px}
+.carton.gold{border-color:var(--gold);box-shadow:0 0 12px rgba(255,215,0,.25)}
+.carton.vendido{opacity:.6}
+.carton .nums{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.carton .nums span{background:rgba(106,191,42,.12);padding:2px 6px;border-radius:5px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:22px;color:var(--lime)}
+.stat small{color:var(--muted)}
+.bolas{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
+.bola{width:34px;height:34px;border-radius:50%;background:rgba(106,191,42,.1);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.lastball{font-size:48px;font-weight:800;color:var(--gold);text-align:center}
+h3{margin-top:0;font-size:15px;color:var(--lime)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--lime);
+  padding:12px 18px;border-radius:10px;display:none;z-index:50}
+label{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Weed<span>land</span> Bingo · Admin</h1>
+  <div id="connBadge">Conectando...</div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="juego" class="active">🎲 Juego</button>
+  <button data-tab="cartones">🎟️ Cartones</button>
+  <button data-tab="config">⚙️ Config</button>
+</nav>
+
+<main>
+
+<!-- JUEGO -->
+<section class="tab active" id="tab-juego">
+  <div class="card-panel row" style="justify-content:space-between">
+    <div class="stat"><b id="statVendidos">0</b><small>Vendidos</small></div>
+    <div class="stat"><b id="statLibres">0</b><small>Libres</small></div>
+    <div class="stat"><b id="statGold">0</b><small>Gold</small></div>
+    <div class="stat"><b id="statRecaudado">0€</b><small>Recaudado</small></div>
+    <div class="stat"><b id="statBolas">0/100</b><small>Bolas sacadas</small></div>
+    <div class="stat"><b id="statGanadores">0</b><small>Ganadores</small></div>
+  </div>
+
+  <div class="card-panel">
+    <h3>Extracción de bolas (0–99)</h3>
+    <div class="row" style="justify-content:space-between">
+      <div class="lastball" id="lastBall">--</div>
+      <div class="row">
+        <button class="btn" onclick="sacarBola()">🎱 Sacar siguiente bola</button>
+        <button class="btn ghost" onclick="resetBolas()">Reiniciar bolas</button>
+      </div>
+    </div>
+    <h3 style="margin-top:14px">Historial (últimas primero)</h3>
+    <div class="bolas" id="historialBolas"></div>
+  </div>
+
+  <div class="card-panel">
+    <h3>Partida</h3>
+    <div class="row">
+      <button class="btn gold" onclick="abrirRenovacion()">🔄 Renovar partida (preguntar por jugador)</button>
+      <button class="btn gold" onclick="nuevaPartida()">🆕 Nueva partida directa (nuevo gameSeed)</button>
+      <button class="btn danger" onclick="resetTotal()">🧨 Reset completo (borra todo)</button>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-top:8px">
+      "Renovar partida" te deja elegir, jugador por jugador, si <b>mantiene sus números</b> (cartón congelado, igual que antes)
+      o <b>compra cartones nuevos</b> (libera sus cartones para que pueda elegir otros). Luego se genera un gameSeed nuevo y se reinician las bolas.
+    </p>
+  </div>
+
+  <div class="card-panel" id="panelRenovacion" style="display:none">
+    <h3>Renovación por jugador</h3>
+    <div id="listaRenovacion"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn gold" onclick="confirmarRenovacion()">Confirmar y empezar nueva partida</button>
+      <button class="btn ghost" onclick="document.getElementById('panelRenovacion').style.display='none'">Cancelar</button>
+    </div>
+  </div>
+</section>
+
+<!-- CARTONES -->
+<section class="tab" id="tab-cartones">
+  <div class="card-panel">
+    <h3>Vender cartones</h3>
+    <div class="row">
+      <select id="ventaModo" onchange="document.getElementById('ventaCantidadWrap').style.display = this.value==='cantidad' ? 'flex' : 'none'; document.getElementById('ventaIdsWrap').style.display = this.value==='manual' ? 'flex' : 'none';">
+        <option value="cantidad">Por cantidad (IDs aleatorios libres)</option>
+        <option value="manual">IDs manuales (ej: 1,33,55,63,12,89,67)</option>
+      </select>
+    </div>
+    <div class="row" id="ventaCantidadWrap" style="margin-top:8px">
+      <input id="ventaCantidad" type="number" placeholder="Cantidad de cartones" value="1" style="width:170px">
+    </div>
+    <div class="row" id="ventaIdsWrap" style="margin-top:8px;display:none">
+      <input id="ventaIds" placeholder="IDs separados por coma: 1,33,55,63" style="width:320px">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="ventaBuyer" placeholder="Nombre del comprador">
+      <input id="ventaPrecio" type="number" placeholder="Precio € por cartón (vacío = por defecto)" style="width:230px">
+      <button class="btn gold" onclick="venderCarton()">Vender</button>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-top:8px">
+      El Gold se sortea automáticamente por cartón según la probabilidad configurada en Config (1 de cada N).
+    </p>
+  </div>
+  <div class="card-panel">
+    <h3>Cartones (<span id="cartonesCount">0</span> / <span id="catalogSizeLabel">100</span>)</h3>
+    <div class="row" style="margin-bottom:10px">
+      <select id="filtroCartones" onchange="renderCartones()">
+        <option value="todos">Todos</option>
+        <option value="libre">Libres</option>
+        <option value="vendido">Vendidos</option>
+        <option value="gold">Gold</option>
+        <option value="ganador">Ganadores</option>
+      </select>
+    </div>
+    <div class="cartones-wrap" id="listaCartones"></div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="tab" id="tab-config">
+  <div class="card-panel" style="max-width:480px">
+    <h3>Configuración</h3>
+    <label>Tamaño del catálogo (nº de cartones)</label><br>
+    <input id="cfgCatalogSize" type="number" style="width:100%;margin-bottom:10px"><br>
+    <label>Precio por defecto del cartón (€)</label><br>
+    <input id="cfgCardPrice" type="number" style="width:100%;margin-bottom:10px"><br>
+    <label>Probabilidad Gold (1 de cada N cartones vendidos)</label><br>
+    <input id="cfgGoldProb" type="number" style="width:100%;margin-bottom:10px"><br>
+    <button class="btn" onclick="guardarConfig()">Guardar configuración</button>
+    <p style="color:var(--muted);font-size:12px;margin-top:10px">
+      Cambiar el tamaño del catálogo no borra ventas existentes, pero cartones fuera del nuevo rango dejarán de mostrarse.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, update, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5mLEp8awlwcCqL7A2wccwASuNhgN2x1o",
+  authDomain: "app-gestion-otb.firebaseapp.com",
+  databaseURL: "https://app-gestion-otb-default-rtdb.firebaseio.com",
+  projectId: "app-gestion-otb",
+  storageBucket: "app-gestion-otb.firebasestorage.app",
+  messagingSenderId: "573421518544",
+  appId: "1:573421518544:web:43fd8fea809dffd4eee8d5"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const ROOT = ref(db, 'weedland_bingo');
+
+let data = {};
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none', 2200);
+}
+window.toast = toast;
+
+onValue(ROOT, snap=>{
+  document.getElementById('connBadge').textContent = 'Conectado en tiempo real';
+  data = snap.exists() ? snap.val() : {};
+  renderAll();
+}, err=>{
+  document.getElementById('connBadge').textContent = 'Error de conexión';
+  console.warn(err);
+});
+
+// ---- Navegación ----
+document.querySelectorAll('#tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Generación de cartones (IDÉNTICA a la pantalla en vivo) ----
+function hashSeed(seed, id) {
+  let h = (seed ^ id) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function mezclar(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function generarCarton(gameSeed, id, numerosFijos) {
+  const semilla = hashSeed(gameSeed, id);
+  const rng = mulberry32(semilla);
+  const todos = Array.from({length: 100}, (_, i) => i);
+  const numeros = (numerosFijos && numerosFijos.length === 6) ? numerosFijos.slice() : mezclar(todos, rng).slice(0, 6);
+  return { id, numeros };
+}
+function progresoCarton(carton, sacadosSet) {
+  return carton.numeros.filter(n => sacadosSet.has(n)).length;
+}
+function pad2(n) { return String(n).padStart(2,'0'); }
+
+// ---- BOLAS ----
+window.sacarBola = async function(){
+  const drawn = data.drawnNumbers || [];
+  if(drawn.length >= 100) return toast('Ya se han sacado todas las bolas (0-99)');
+  let n;
+  const set2 = new Set(drawn);
+  do { n = Math.floor(Math.random()*100); } while(set2.has(n));
+  await update(ROOT, { drawnNumbers: [...drawn, n] });
+};
+window.resetBolas = async function(){
+  if(confirm('¿Reiniciar bolas sacadas?')) await update(ROOT, { drawnNumbers: [] });
+};
+
+// ---- RENOVACIÓN POR JUGADOR ----
+window.abrirRenovacion = function(){
+  const cards = data.cards || {};
+  const gameSeed = data.gameSeed || 0;
+  const porJugador = {};
+  Object.entries(cards).forEach(([id, info])=>{
+    if(!info || !info.buyer) return;
+    const buyer = info.buyer;
+    if(!porJugador[buyer]) porJugador[buyer] = [];
+    porJugador[buyer].push(parseInt(id));
+  });
+  const buyers = Object.keys(porJugador);
+  if(!buyers.length){ toast('No hay jugadores con cartones vendidos'); return; }
+
+  let html = '';
+  buyers.forEach(buyer=>{
+    const ids = porJugador[buyer].sort((a,b)=>a-b);
+    html += `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--border);padding:8px 0">
+      <div><b>${buyer}</b> <span style="color:var(--muted)">— cartones: ${ids.join(', ')}</span></div>
+      <select class="renovacion-choice" data-buyer="${buyer}">
+        <option value="mantener">Mantiene sus números</option>
+        <option value="nuevos">Compra cartones nuevos</option>
+      </select>
+    </div>`;
+  });
+  document.getElementById('listaRenovacion').innerHTML = html;
+  document.getElementById('panelRenovacion').style.display = 'block';
+  window._renovacionData = { cards, gameSeed, porJugador };
+};
+
+window.confirmarRenovacion = async function(){
+  const { cards, gameSeed, porJugador } = window._renovacionData;
+  const updates = {};
+
+  document.querySelectorAll('.renovacion-choice').forEach(sel=>{
+    const buyer = sel.dataset.buyer;
+    const eleccion = sel.value;
+    const ids = porJugador[buyer];
+
+    if(eleccion === 'mantener'){
+      // Congelar números actuales de cada cartón del jugador
+      ids.forEach(id=>{
+        const carton = generarCarton(gameSeed, id, cards[id].numerosFijos);
+        updates['cards/'+id+'/numerosFijos'] = carton.numeros;
+        updates['cards/'+id+'/buyer'] = buyer;
+        if(cards[id].price !== undefined) updates['cards/'+id+'/price'] = cards[id].price;
+      });
+    } else {
+      // Liberar cartones para que elija nuevos
+      ids.forEach(id=>{ updates['cards/'+id] = null; });
+    }
+  });
+
+  await update(ROOT, updates);
+  const nuevoSeed = Math.floor(Math.random()*1e9);
+  await update(ROOT, { gameSeed: nuevoSeed, drawnNumbers: [] });
+  document.getElementById('panelRenovacion').style.display = 'none';
+  toast('Partida renovada (seed: '+nuevoSeed+')');
+};
+
+// ---- PARTIDA ----
+window.nuevaPartida = async function(){
+  if(!confirm('Esto generará un gameSeed nuevo: todos los cartones cambiarán de números y se reiniciarán las bolas. ¿Continuar?')) return;
+  const nuevoSeed = Math.floor(Math.random()*1e9);
+  await update(ROOT, { gameSeed: nuevoSeed, drawnNumbers: [] });
+  toast('Nueva partida iniciada (seed: '+nuevoSeed+')');
+};
+window.resetTotal = async function(){
+  if(!confirm('⚠️ RESET COMPLETO: se borrará TODO (cartones, ventas, gold, bolas). ¿Continuar?')) return;
+  await set(ROOT, {
+    gameSeed: Math.floor(Math.random()*1e9),
+    drawnNumbers: [],
+    cards: {},
+    goldCards: [],
+    catalogSize: data.catalogSize || 100,
+    cardPrice: data.cardPrice || 10
+  });
+  toast('Reset completo realizado');
+};
+
+// ---- VENTA DE CARTONES ----
+window.venderCarton = async function(){
+  const modo = document.getElementById('ventaModo').value;
+  const buyer = document.getElementById('ventaBuyer').value.trim();
+  const precioInput = document.getElementById('ventaPrecio').value.trim();
+  if(!buyer) return toast('Indica el nombre del comprador');
+
+  const catalogSize = data.catalogSize || 100;
+  const cards = data.cards || {};
+  const goldProb = data.goldProbability || 20;
+
+  let idsLibres = [];
+  for(let i=1;i<=catalogSize;i++){ if(!cards[i]) idsLibres.push(i); }
+
+  let idsAVender = [];
+
+  if(modo === 'manual'){
+    const raw = document.getElementById('ventaIds').value.trim();
+    if(!raw) return toast('Indica los IDs separados por coma');
+    const ids = raw.split(',').map(s=>parseInt(s.trim())).filter(n=>!isNaN(n));
+    for(const id of ids){
+      if(id < 1 || id > catalogSize) return toast('ID '+id+' fuera de rango (1-'+catalogSize+')');
+      if(cards[id]) return toast('El cartón #'+id+' ya está vendido');
+    }
+    idsAVender = [...new Set(ids)];
+  } else {
+    const cantidad = parseInt(document.getElementById('ventaCantidad').value) || 0;
+    if(cantidad <= 0) return toast('Cantidad inválida');
+    if(idsLibres.length < cantidad) return toast('Solo quedan '+idsLibres.length+' cartones libres');
+    // mezcla aleatoria de los libres y toma "cantidad"
+    const mezclados = idsLibres.slice();
+    for(let i=mezclados.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [mezclados[i],mezclados[j]] = [mezclados[j],mezclados[i]];
+    }
+    idsAVender = mezclados.slice(0, cantidad);
+  }
+
+  const goldCardsActuales = data.goldCards || [];
+  const nuevosGold = [];
+  const updates = {};
+  idsAVender.forEach(id=>{
+    updates['cards/'+id+'/buyer'] = buyer;
+    if(precioInput) updates['cards/'+id+'/price'] = parseFloat(precioInput);
+    // sorteo automático de Gold
+    if(Math.floor(Math.random()*goldProb) === 0) nuevosGold.push(id);
+  });
+  if(nuevosGold.length){
+    updates['goldCards'] = [...new Set([...goldCardsActuales, ...nuevosGold])];
+  }
+
+  await update(ROOT, updates);
+  toast(`Vendidos ${idsAVender.length} cartones a ${buyer}: ${idsAVender.sort((a,b)=>a-b).join(', ')}${nuevosGold.length?' · Gold: '+nuevosGold.join(', '):''}`);
+  document.getElementById('ventaIds').value='';
+  document.getElementById('ventaBuyer').value='';
+  document.getElementById('ventaPrecio').value='';
+};
+
+window.liberarCarton = async function(id){
+  if(!confirm('¿Liberar cartón #'+id+'?')) return;
+  const updates = {};
+  updates['cards/'+id] = null;
+  await update(ROOT, updates);
+};
+
+window.toggleGold = async function(id, val){
+  let goldCards = data.goldCards || [];
+  if(val){ if(!goldCards.includes(id)) goldCards = [...goldCards, id]; }
+  else { goldCards = goldCards.filter(g=>g!==id); }
+  await update(ROOT, { goldCards });
+};
+
+// ---- CONFIG ----
+window.guardarConfig = async function(){
+  const catalogSize = parseInt(document.getElementById('cfgCatalogSize').value) || 100;
+  const cardPrice = parseFloat(document.getElementById('cfgCardPrice').value) || 10;
+  const goldProbability = parseInt(document.getElementById('cfgGoldProb').value) || 20;
+  await update(ROOT, { catalogSize, cardPrice, goldProbability });
+  toast('Configuración guardada');
+};
+
+// ---- RENDER ----
+function renderAll(){
+  renderJuego();
+  renderCartones();
+  renderConfig();
+}
+
+function renderJuego(){
+  const drawn = data.drawnNumbers || [];
+  document.getElementById('lastBall').textContent = drawn.length ? pad2(drawn[drawn.length-1]) : '--';
+  document.getElementById('statBolas').textContent = drawn.length+'/100';
+  document.getElementById('historialBolas').innerHTML = drawn.slice().reverse().map(n=>`<div class="bola">${pad2(n)}</div>`).join('');
+
+  const cards = data.cards || {};
+  const catalogSize = data.catalogSize || 100;
+  const cardPrice = data.cardPrice || 10;
+  const gameSeed = data.gameSeed || 0;
+  const goldCards = data.goldCards || [];
+  const sacados = new Set(drawn);
+
+  let vendidos = 0, recaudado = 0, ganadores = 0;
+  for(let i=1;i<=catalogSize;i++){
+    const sold = cards[i];
+    if(sold){
+      vendidos++;
+      recaudado += (sold.price !== undefined ? sold.price : cardPrice);
+      const carton = generarCarton(gameSeed, i, sold.numerosFijos);
+      if(progresoCarton(carton, sacados) === 6) ganadores++;
+    }
+  }
+  document.getElementById('statVendidos').textContent = vendidos;
+  document.getElementById('statLibres').textContent = catalogSize - vendidos;
+  document.getElementById('statGold').textContent = goldCards.length;
+  document.getElementById('statRecaudado').textContent = recaudado.toFixed(2)+'€';
+  document.getElementById('statGanadores').textContent = ganadores;
+}
+
+function renderCartones(){
+  const cards = data.cards || {};
+  const catalogSize = data.catalogSize || 100;
+  const cardPrice = data.cardPrice || 10;
+  const gameSeed = data.gameSeed || 0;
+  const goldCards = data.goldCards || [];
+  const sacados = new Set(data.drawnNumbers || []);
+  const filtro = document.getElementById('filtroCartones').value;
+
+  document.getElementById('cartonesCount').textContent = Object.keys(cards).length;
+  document.getElementById('catalogSizeLabel').textContent = catalogSize;
+
+  let html = '';
+  for(let i=1;i<=catalogSize;i++){
+    const sold = cards[i];
+    const isGold = goldCards.includes(i);
+    const carton = generarCarton(gameSeed, i, sold ? sold.numerosFijos : undefined);
+    const prog = sold ? progresoCarton(carton, sacados) : 0;
+    const isWinner = sold && prog===6;
+
+    if(filtro==='libre' && sold) continue;
+    if(filtro==='vendido' && !sold) continue;
+    if(filtro==='gold' && !isGold) continue;
+    if(filtro==='ganador' && !isWinner) continue;
+
+    const precio = sold ? (sold.price !== undefined ? sold.price : cardPrice) : cardPrice;
+
+    html += `<div class="carton ${isGold?'gold':''} ${sold?'vendido':''}">
+      <div class="row" style="justify-content:space-between">
+        <b>#${pad2(i)}</b>
+        <span class="badge ${sold?'vend':'libre'}">${sold?'Vendido':'Libre'}</span>
+      </div>
+      ${isGold?'<span class="badge gold">GOLD</span>':''}
+      ${isWinner?'<span class="badge gold">🏆 BINGO</span>':''}
+      ${sold && sold.numerosFijos ? '<span class="badge libre">🔒 Fijo</span>' : ''}
+      <div class="nums">${carton.numeros.map(n=>`<span>${pad2(n)}</span>`).join('')}</div>
+      <div style="color:var(--muted)">${sold?('👤 '+sold.buyer):'Sin vender'} · ${precio}€ ${sold?('· '+prog+'/6'):''}</div>
+      <div class="row" style="margin-top:6px">
+        ${sold?`<button class="btn ghost" onclick="liberarCarton(${i})">Liberar</button>`:''}
+        <button class="btn ghost" onclick="toggleGold(${i}, ${!isGold})">${isGold?'Quitar Gold':'Marcar Gold'}</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById('listaCartones').innerHTML = html || '<div style="color:var(--muted)">Sin cartones en esta categoría</div>';
+}
+window.renderCartones = renderCartones;
+
+function renderConfig(){
+  document.getElementById('cfgCatalogSize').value = data.catalogSize ?? 100;
+  document.getElementById('cfgCardPrice').value = data.cardPrice ?? 10;
+  document.getElementById('cfgGoldProb').value = data.goldProbability ?? 20;
+}
+</script>
+</body>
+</html>
